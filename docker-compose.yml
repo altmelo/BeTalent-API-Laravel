@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: betalent_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - betalent_network
+    environment:
+      - APP_ENV=local
+      - DB_HOST=mysql
+      - DB_DATABASE=betalent_payment
+      - DB_USERNAME=betalent
+      - DB_PASSWORD=secret
+      - GATEWAY1_BASE_URL=http://gateways:3001
+      - GATEWAY2_BASE_URL=http://gateways:3002
+
+  mysql:
+    image: mysql:8.0
+    container_name: betalent_mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: betalent_payment
+      MYSQL_USER: betalent
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - betalent_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ubetalent", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gateways:
+    image: matheusprotzen/gateways-mock
+    container_name: betalent_gateways
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+    environment:
+      - REMOVE_AUTH=true
+    networks:
+      - betalent_network
+
+volumes:
+  mysql_data:
+
+networks:
+  betalent_network:
+    driver: bridge
