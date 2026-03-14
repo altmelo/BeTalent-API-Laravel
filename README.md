@@ -8,54 +8,11 @@ Sistema gerenciador de pagamentos multi-gateway. Processa cobranças tentando ga
 
 ---
 
-## Requisitos
-
-- [Docker](https://www.docker.com/) e [Docker Compose](https://docs.docker.com/compose/)
-- (Opcional para dev local) PHP 8.2+, Composer 2+
-
----
-
-## Como instalar e rodar
-
-### Com Docker (recomendado)
-
-```bash
-# 1. Clone o repositório
-git clone <repo-url> betalent-payment
-cd betalent-payment
-
-# 2. Suba os containers (app + MySQL + mock dos gateways)
-docker-compose up -d --build
+## Como rodar
 
 # A API estará disponível em: http://localhost:8000/api
 # Gateway 1: http://localhost:3001
 # Gateway 2: http://localhost:3002
-```
-
-O container já executa `migrate` e `db:seed` automaticamente na inicialização.
-
-### Sem Docker (desenvolvimento local)
-
-```bash
-# 1. Instale as dependências
-composer install
-
-# 2. Configure o ambiente
-cp .env.example .env
-php artisan key:generate
-
-# 3. Ajuste o .env com suas credenciais MySQL
-
-# 4. Suba o mock dos gateways
-docker run -p 3001:3001 -p 3002:3002 -e REMOVE_AUTH='true' matheusprotzen/gateways-mock
-
-# 5. Execute migrations e seeders
-php artisan migrate --seed
-
-# 6. Inicie o servidor
-php artisan serve
-```
-
 ---
 
 ## Usuário padrão (após seed)
@@ -63,18 +20,6 @@ php artisan serve
 | Email                 | Senha    |
 |-----------------------|----------|
 | admin@betalent.tech   | password |
-
----
-
-## Rodando os testes
-
-```bash
-# Com Docker
-docker-compose exec app php artisan test
-
-# Localmente
-php artisan test
-```
 
 ---
 
